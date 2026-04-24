@@ -31,6 +31,16 @@ h1 {
   color: #1f2937;
 }
 
+.api-warning {
+  margin: 0;
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: #fff7ed;
+  border: 1px solid #fdba74;
+  color: #9a3412;
+  font-size: 0.95rem;
+}
+
 .todo-list {
   display: grid;
   gap: 16px;

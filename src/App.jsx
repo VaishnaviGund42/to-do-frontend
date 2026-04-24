@@ -8,12 +8,17 @@ function App() {
   const[todos, setTodos] = useState([]);
   const[newTodo, setNewTodo] = useState('');
 
-
+  const configuredApiUrl = import.meta.env.VITE_API_URL;
+  const API_URL = configuredApiUrl || (import.meta.env.DEV ? 'http://localhost:3000' : '');
 
   const loadTodos = async () => {
+  if (!API_URL) {
+    console.error('VITE_API_URL is not configured for production.');
+    return;
+  }
   console.log('loading todos...');
 
-  const response =  await axios.get('http://localhost:3000/todos');
+  const response =  await axios.get(`${API_URL}/todos`);
   console.log(response.data);
   setTodos(response.data);
 };
@@ -24,14 +29,20 @@ useEffect(() => {
 
 
   const addData = async () => {
-    const response = await axios.post('http://localhost:3000/todos', { title: newTodo });
+    if (!API_URL || !newTodo.trim()) {
+      return;
+    }
+    const response = await axios.post(`${API_URL}/todos`, { title: newTodo });
     setNewTodo('');
     loadTodos();
    
   }
 
  const deleteData = async (todo) => {
-  await axios.delete("http://localhost:3000/todos", {
+  if (!API_URL) {
+    return;
+  }
+  await axios.delete(`${API_URL}/todos`, {
     data: { id: todo.id }
   });
 
@@ -42,6 +53,11 @@ useEffect(() => {
   return (
     <div className='todo-item-container'>
       <h1>TODO List</h1>
+      {!API_URL && (
+        <p className='api-warning'>
+          Backend URL is missing. Set <code>VITE_API_URL</code> in your frontend environment.
+        </p>
+      )}
 
       <div className='todo-list'>
         {todos.map((todo, index) => {
